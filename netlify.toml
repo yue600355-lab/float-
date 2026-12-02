@@ -2,6 +2,13 @@
   command = "npm run build"
   publish = ".next"
 
+# 自部署模式：跳过作者官方账号/激活码门禁，使用本地单机账号。
+# 写在这里是为了保证构建时一定可见——NEXT_PUBLIC_* 必须在 build 阶段内联进前端代码，
+# 若只在 Netlify 后台设为 Secret 变量，构建时读不到，前端会误判为未开启自部署，
+# 进而调用 /api/auth/me 拿到 503 并白屏。
+[build.environment]
+  NEXT_PUBLIC_SELF_HOSTED_MODE = "true"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
