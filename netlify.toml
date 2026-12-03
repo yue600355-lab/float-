@@ -1,23 +1,12 @@
 [build]
-  command = "npm run build"
+  # NEXT_PUBLIC_* 必须在 next build 执行的那一刻就存在于环境中，才会被内联进前端 JS。
+  # 直接写在命令里是最保险的方式，不依赖后台变量的类型或 netlify.toml 的 [build.environment]。
+  command = "NEXT_PUBLIC_SELF_HOSTED_MODE=true npm run build"
   publish = ".next"
-
-# 自部署模式：跳过作者官方账号/激活码门禁，使用本地单机账号。
-# 写在这里是为了保证构建时一定可见——NEXT_PUBLIC_* 必须在 build 阶段内联进前端代码，
-# 若只在 Netlify 后台设为 Secret 变量，构建时读不到，前端会误判为未开启自部署，
-# 进而调用 /api/auth/me 拿到 503 并白屏。
-[build.environment]
-  NEXT_PUBLIC_SELF_HOSTED_MODE = "true"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
-# 离线推送的执行函数已迁移至 Supabase Edge Functions（supabase/functions/），
-# 原因：Netlify Background Functions 免费档不可用。部署方式见 docs/push-supabase.sql。
-
-# 字体/模型/图片是不带指纹的静态资源，体积大（中文字体 7~24MB、3D 模型 10MB+）。
-# 设为一年 immutable，浏览器命中后回访零带宽。更新这些文件时请改文件名（加版本后缀），
-# 否则旧客户端会一直用缓存。
 [[headers]]
   for = "/fonts/*"
   [headers.values]
@@ -33,9 +22,6 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# 其余稳定静态资源：HDR 环境光、地图边界数据、音效，以及组件/主题/装饰图等目录。
-# 这些走 fetch()/Audio()/Environment 加载，绕过了 SW 按类型的缓存，需 HTTP 头兜底。
-# 同样：更新内容请改文件名。
 [[headers]]
   for = "/hdri/*"
   [headers.values]
@@ -76,7 +62,6 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# 根目录散图（吉祥物小卷、默认壁纸）——同样改文件名才更新。
 [[headers]]
   for = "/mascot.png"
   [headers.values]
